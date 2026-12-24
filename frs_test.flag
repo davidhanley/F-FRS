@@ -294,6 +294,14 @@
     (is (= (parse-name-and-category "swim - 50m butterfly ")
            {:race-name "swim" :category "50m butterfly"}))))
 
+(deftest test-name-and-category
+  (testing "race name with category renders text, not a tag"
+    (is (= (name-and-category {:race-name "FFA Milwaukee 2026" :category "Power Hour"})
+           [:span "FFA Milwaukee 2026" " - " [:br] "Power Hour"])))
+  (testing "no category returns only race name"
+    (is (= (name-and-category {:race-name "FFA Milwaukee 2026"})
+           "FFA Milwaukee 2026"))))
+
 
 
 ;; Helper to make tests cleaner
@@ -658,4 +666,3 @@
 (deftest  read-json-race-san-fran-does-not-throw-on-missing-or-nil-name
   (testing "reading 2026-ffa-san-fran.json should not NPE in name translation"
     (is (some? (read-json-race "TowerRunningRaceData/2026-ffa-san-fran.json" (constantly true))))))
-

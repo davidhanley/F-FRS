@@ -253,7 +253,7 @@
   [header]
   (let [category (:category header)
         name (:race-name header)]
-    (if category [name " - " [:br] category]
+    (if category [:span name " - " [:br] category]
         name)))
 
 (defn write-races-considered
