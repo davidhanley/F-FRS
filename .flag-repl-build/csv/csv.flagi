@@ -1,0 +1,5 @@
+{:namespace "csv"
+ :exports   [read-csv read-csv-lines read-csv-path read-csv-reader]
+ :go-exports {read-csv "csv/read-csv" read-csv-lines "csv/read-csv-lines" read-csv-path "csv/read-csv-path" read-csv-reader "csv/read-csv-reader"}}
+
+(declare read-csv read-csv-lines read-csv-path read-csv-reader)

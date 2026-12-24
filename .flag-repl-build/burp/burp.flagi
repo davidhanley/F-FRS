@@ -1,0 +1,5 @@
+{:namespace "burp"
+ :exports   [escape html html5 raw]
+ :go-exports {escape "burp/escape" html "burp/html" html5 "burp/html5" raw "burp/raw"}}
+
+(declare escape html html5 raw)

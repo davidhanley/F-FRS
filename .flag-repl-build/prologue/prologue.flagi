@@ -1,0 +1,52 @@
+{:namespace "prologue"
+ :exports   [-> ->> and as-> assoc-in boolean butlast case close coll? comp complement cond cond-> cond->> condp constantly cycle dec dissoc-in dotimes drop-last drop-while eighth empty even? every-pred every? false? ffirst fifth float? fnil fnnext fourth frequencies get-in identity if-let if-not if-some inc int? iterate keyword? map? max-key merge merge-with neg? nfirst ninth nnext not not-any? not-empty? not= number? odd? or partial pos? reduce-kv reductions repeatedly second select-keys sequential? set? seventh sixth some-> some->> some-fn some? sort split-at split-with string? symbol? take-last take-nth tenth third true? update update-in val vector? when when-let when-not when-some with-channel with-open zero? zipmap]}
+
+(defmacro -> [x & forms] (macro-case (do forms) ([] x) ([(f & args) & rest] (-> (f x args) rest)) ([f & rest] (-> (f x) rest))))
+
+(defmacro ->> [x & forms] (macro-case (do forms) ([] x) ([(f & args) & rest] (->> (f args x) rest)) ([f & rest] (->> (f x) rest))))
+
+(defmacro and [& exprs] (macro-case (do exprs) ([] true) ([x] x) ([x y] (let [and-tmp x] (if and-tmp y and-tmp))) ([x y & rest] (let [and-tmp x] (if and-tmp (and y rest) and-tmp)))))
+
+(defmacro as-> [expr name & forms] (macro-case (do forms) ([] expr) ([form & rest] (let [name expr] (as-> form name rest)))))
+
+(defmacro case [e & clauses] (macro-case (do clauses) ([] nil) ([default] default) ([test expr & rest] (if (= e test) expr (case e rest)))))
+
+(defmacro cond [& clauses] (macro-case (do clauses) ([] nil) ([:else expr] expr) ([test expr & rest] (if test expr (cond rest)))))
+
+(defmacro cond-> [x & clauses] (macro-case (do clauses) ([] x) ([test (f & args) & rest] (let [tmp x] (cond-> (if test (f tmp args) tmp) rest))) ([test f & rest] (let [tmp x] (cond-> (if test (f tmp) tmp) rest)))))
+
+(defmacro cond->> [x & clauses] (macro-case (do clauses) ([] x) ([test (f & args) & rest] (let [tmp x] (cond->> (if test (f args tmp) tmp) rest))) ([test f & rest] (let [tmp x] (cond->> (if test (f tmp) tmp) rest)))))
+
+(defmacro condp [pred expr & clauses] (macro-case (do clauses) ([] (throw (str "No matching clause: " expr))) ([:else result] result) ([default] default) ([test :>> result-fn & rest] (let [tmp (pred test expr)] (if tmp (result-fn tmp) (condp pred expr rest)))) ([test result & rest] (if (pred test expr) result (condp pred expr rest)))))
+
+(defmacro dotimes [bindings & body] (macro-case (do bindings) ([name n] (doseq [name (range 0 n)] (do body)))))
+
+(defmacro if-let ([bindings then] (if-let bindings then nil)) ([bindings then else] (macro-case (do bindings) ([name value] (let [name value] (if name then else))))))
+
+(defmacro if-not ([test then] (if test nil then)) ([test then else] (if test else then)))
+
+(defmacro if-some ([bindings then] (if-some bindings then nil)) ([bindings then else] (macro-case (do bindings) ([name value] (let [name value] (if (nil? name) else then))))))
+
+(defmacro not [x] (if x false true))
+
+(defmacro not= [a b] (if (= a b) false true))
+
+(defmacro or [& exprs] (macro-case (do exprs) ([] nil) ([x] x) ([x y] (let [or-tmp x] (if or-tmp or-tmp y))) ([x y & rest] (let [or-tmp x] (if or-tmp or-tmp (or y rest))))))
+
+(defmacro some-> [x & forms] (macro-case (do forms) ([] x) ([(f & args) & rest] (let [tmp x] (if (= tmp nil) nil (some-> (f tmp args) rest)))) ([f & rest] (let [tmp x] (if (= tmp nil) nil (some-> (f tmp) rest))))))
+
+(defmacro some->> [x & forms] (macro-case (do forms) ([] x) ([(f & args) & rest] (let [tmp x] (if (= tmp nil) nil (some->> (f args tmp) rest)))) ([f & rest] (let [tmp x] (if (= tmp nil) nil (some->> (f tmp) rest))))))
+
+(defmacro when [test & body] (if test (do body)))
+
+(defmacro when-let [bindings & body] (macro-case (do bindings) ([name value] (let [name value] (if name (do body))))))
+
+(defmacro when-not [test & body] (if test nil (do body)))
+
+(defmacro when-some [bindings & body] (macro-case (do bindings) ([name value] (let [name value] (if (nil? name) nil (do body))))))
+
+(defmacro with-channel [bindings & body] (with-open bindings body))
+
+(defmacro with-open [bindings & body] (macro-case (do bindings) ([] (do body)) ([name value & rest] (let [name value] (defer (fn [] (close name))) (with-open [rest] body)))))
+
+(declare assoc-in boolean butlast close coll? comp complement constantly cycle dec dissoc-in drop-last drop-while eighth empty even? every-pred every? false? ffirst fifth float? fnil fnnext fourth frequencies get-in identity inc int? iterate keyword? map? max-key merge merge-with neg? nfirst ninth nnext not-any? not-empty? number? odd? partial pos? reduce-kv reductions repeatedly second select-keys sequential? set? seventh sixth some-fn some? sort split-at split-with string? symbol? take-last take-nth tenth third true? update update-in val vector? zero? zipmap)
